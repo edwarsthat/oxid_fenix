@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT a.empleado_id\n        FROM llaves_nfc ln\n        JOIN asignaciones_llave a ON a.llave_id = ln.id\n        WHERE ln.uid = $1\n          AND a.asignada_en <= $2\n          AND (a.devuelta_en IS NULL OR a.devuelta_en > $2)\n        ORDER BY a.asignada_en DESC\n        LIMIT 1\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "empleado_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "asignaciones_llave",
+            "name": "empleado_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "923557955c40c4b555daac346d9c8c9d141e2451fcfe225f5bfc159f56a83088"
+}

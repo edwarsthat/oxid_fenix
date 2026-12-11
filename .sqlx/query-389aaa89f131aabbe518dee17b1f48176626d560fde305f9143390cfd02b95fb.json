@@ -1,0 +1,246 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT m.id, m.lote_id,\n               m.programacion_id          AS \"programacion_id!\",\n               m.operario_id              AS \"operario_id!\",\n               m.bascula_id               AS \"bascula_id!\",\n               m.peso::float8             AS \"peso!\",\n               m.medido_en                AS \"medido_en!\",\n               m.recibido_concentrador_en AS \"recibido_concentrador_en!\",\n               m.creado_en,\n               m.sesion_arranque          AS \"sesion_arranque!\",\n               m.transaccion              AS \"transaccion!\",\n               m.uid_tarjeta              AS \"uid_tarjeta!\",\n               p.codigo   AS \"operario_codigo!\",\n               p.nombre   AS \"operario_nombre!\",\n               p.apellido AS \"operario_apellido!\",\n               ln.codigo  AS \"llave_codigo?\",\n               b.codigo   AS bascula_codigo,\n               i.codigo   AS lote_codigo,\n               mp.nombre  AS materia_prima_nombre,\n               cr.corregido AS \"corregido!\"\n        FROM movimientos_materia_prima m\n        LEFT JOIN personal p ON p.id = m.operario_id\n        LEFT JOIN llaves_nfc ln ON ln.uid = m.uid_tarjeta\n        JOIN basculas b ON b.id = m.bascula_id\n        JOIN ingresos_materia_prima i ON i.id = m.lote_id\n        JOIN materias_primas mp ON mp.id = i.materia_prima_id\n        CROSS JOIN LATERAL (\n            SELECT EXISTS (\n                SELECT 1 FROM movimientos_materia_prima c\n                WHERE c.corrige_movimiento_id = m.id\n            ) AS corregido\n        ) cr\n        WHERE m.id = $1\n          AND m.bascula_id IS NOT NULL\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "movimientos_materia_prima",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "lote_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "movimientos_materia_prima",
+            "name": "lote_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "programacion_id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "movimientos_materia_prima",
+            "name": "programacion_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "operario_id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "movimientos_materia_prima",
+            "name": "operario_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "bascula_id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "movimientos_materia_prima",
+            "name": "bascula_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "peso!",
+        "type_info": "Float8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "medido_en!",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "movimientos_materia_prima",
+            "name": "medido_en"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "recibido_concentrador_en!",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "movimientos_materia_prima",
+            "name": "recibido_concentrador_en"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "creado_en",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "movimientos_materia_prima",
+            "name": "creado_en"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "sesion_arranque!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "movimientos_materia_prima",
+            "name": "sesion_arranque"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "transaccion!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "movimientos_materia_prima",
+            "name": "transaccion"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "uid_tarjeta!",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "movimientos_materia_prima",
+            "name": "uid_tarjeta"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "operario_codigo!",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "personal",
+            "name": "codigo"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "operario_nombre!",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "personal",
+            "name": "nombre"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "operario_apellido!",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "personal",
+            "name": "apellido"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "llave_codigo?",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "llaves_nfc",
+            "name": "codigo"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "bascula_codigo",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "basculas",
+            "name": "codigo"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "lote_codigo",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "ingresos_materia_prima",
+            "name": "codigo"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "materia_prima_nombre",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "materias_primas",
+            "name": "nombre"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "corregido!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      true,
+      null,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "389aaa89f131aabbe518dee17b1f48176626d560fde305f9143390cfd02b95fb"
+}

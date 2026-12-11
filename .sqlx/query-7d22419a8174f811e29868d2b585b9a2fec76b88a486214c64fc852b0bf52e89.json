@@ -1,0 +1,93 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT m.operario_id AS \"operario_id!\",\n               p.codigo      AS \"operario_codigo!\",\n               p.nombre      AS \"operario_nombre!\",\n               p.apellido    AS \"operario_apellido!\",\n               COUNT(*)      AS \"cantidad!\",\n               -- SUM de NUMERIC es exacto; el float8 es solo para el struct.\n               SUM(m.peso)::float8 AS \"kg!\",\n               COUNT(*) FILTER (WHERE cr.corregido) AS \"cantidad_corregidos!\"\n        FROM movimientos_materia_prima m\n        LEFT JOIN personal p ON p.id = m.operario_id\n        LEFT JOIN llaves_nfc ln ON ln.uid = m.uid_tarjeta\n        CROSS JOIN LATERAL (\n            SELECT EXISTS (\n                SELECT 1 FROM movimientos_materia_prima c\n                WHERE c.corrige_movimiento_id = m.id\n            ) AS corregido\n        ) cr\n        -- El mismo WHERE de `get_pesajes_bascula` sin el cursor: si cambia\n        -- uno, cambia el otro, o los totales dejan de cuadrar con el listado.\n        WHERE m.bascula_id IS NOT NULL\n          AND m.medido_en >= $1\n          AND m.medido_en <  $2\n          AND ($3::uuid IS NULL OR m.operario_id = $3)\n          AND ($4::uuid IS NULL OR ln.id = $4)\n          AND ($5::uuid IS NULL OR m.lote_id = $5)\n          AND ($6::uuid IS NULL OR m.programacion_id = $6)\n          AND ($7::uuid IS NULL OR m.bascula_id = $7)\n          AND ($8::text IS NULL OR m.uid_tarjeta = $8)\n          AND ($9::bool IS NULL OR cr.corregido = $9)\n        -- `p.id` es la PK, así que agrupar por él deja usar el resto de sus\n        -- columnas en el SELECT sin listarlas.\n        GROUP BY m.operario_id, p.id\n        -- El código desempata para que el orden no salte entre recargas.\n        ORDER BY SUM(m.peso) DESC, p.codigo\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "operario_id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "movimientos_materia_prima",
+            "name": "operario_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "operario_codigo!",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "personal",
+            "name": "codigo"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "operario_nombre!",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "personal",
+            "name": "nombre"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "operario_apellido!",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "personal",
+            "name": "apellido"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "cantidad!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "kg!",
+        "type_info": "Float8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "cantidad_corregidos!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Timestamptz",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      true,
+      false,
+      false,
+      false,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "7d22419a8174f811e29868d2b585b9a2fec76b88a486214c64fc852b0bf52e89"
+}

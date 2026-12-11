@@ -1,0 +1,161 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT id, codigo, device_id, concentrador_id, linea, nombre,\n               ubicacion, descripcion, estado, version,\n               creado_en, actualizado_en\n        FROM basculas\n        WHERE device_id = $1 AND concentrador_id = $2 AND estado = 'activo'\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "basculas",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "codigo",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "basculas",
+            "name": "codigo"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "device_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "basculas",
+            "name": "device_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "concentrador_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "basculas",
+            "name": "concentrador_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "linea",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "basculas",
+            "name": "linea"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "nombre",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "basculas",
+            "name": "nombre"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "ubicacion",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "basculas",
+            "name": "ubicacion"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "descripcion",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "basculas",
+            "name": "descripcion"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "estado",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "basculas",
+            "name": "estado"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "version",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "basculas",
+            "name": "version"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "creado_en",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "basculas",
+            "name": "creado_en"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "actualizado_en",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "basculas",
+            "name": "actualizado_en"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "bde754834fafe6c7cff41f47873bd97673a3f493349304578c495d2f5d38841f"
+}

@@ -1,0 +1,191 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT pp.id, pp.lote_id, pp.linea, pp.inicio_en, pp.fin_en,\n               pp.observaciones,\n               i.codigo    AS lote_codigo,\n               mp.nombre   AS materia_prima_nombre,\n               pr.nombre   AS predio_nombre,\n               up.nombre   AS programado_por_nombre,\n               up.apellido AS programado_por_apellido,\n               uc.nombre   AS \"cerrado_por_nombre?\",\n               uc.apellido AS \"cerrado_por_apellido?\",\n               pz.cantidad_pesajes AS \"cantidad_pesajes!\",\n               pz.kg_pesados       AS \"kg_pesados!\"\n        FROM programaciones_proceso pp\n        JOIN ingresos_materia_prima i ON i.id = pp.lote_id\n        JOIN materias_primas mp ON mp.id = i.materia_prima_id\n        JOIN predios pr ON pr.id = i.predio_id\n        JOIN usuarios up ON up.id = pp.programado_por\n        -- LEFT: la que sigue abierta no tiene quién la cerró.\n        LEFT JOIN usuarios uc ON uc.id = pp.cerrado_por\n        CROSS JOIN LATERAL (\n            SELECT COUNT(*)                          AS cantidad_pesajes,\n                   COALESCE(SUM(m.peso), 0)::float8  AS kg_pesados\n            FROM movimientos_materia_prima m\n            WHERE m.programacion_id = pp.id\n              AND m.tipo = 'consumo'\n        ) pz\n        WHERE ($1::timestamptz IS NULL OR pp.fin_en IS NULL OR pp.fin_en > $1)\n          AND ($2::timestamptz IS NULL OR pp.inicio_en < $2)\n          AND ($3::uuid IS NULL OR pp.lote_id = $3)\n          -- Estrictamente antes del cursor en el mismo orden del ORDER BY.\n          AND ($4::timestamptz IS NULL OR (pp.inicio_en, pp.id) < ($4, $5::uuid))\n        ORDER BY pp.inicio_en DESC, pp.id DESC\n        LIMIT $6\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "programaciones_proceso",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "lote_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "programaciones_proceso",
+            "name": "lote_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "linea",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "programaciones_proceso",
+            "name": "linea"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "inicio_en",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "programaciones_proceso",
+            "name": "inicio_en"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "fin_en",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "programaciones_proceso",
+            "name": "fin_en"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "observaciones",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "programaciones_proceso",
+            "name": "observaciones"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "lote_codigo",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "ingresos_materia_prima",
+            "name": "codigo"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "materia_prima_nombre",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "materias_primas",
+            "name": "nombre"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "predio_nombre",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "predios",
+            "name": "nombre"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "programado_por_nombre",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "usuarios",
+            "name": "nombre"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "programado_por_apellido",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "usuarios",
+            "name": "apellido"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "cerrado_por_nombre?",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "usuarios",
+            "name": "nombre"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "cerrado_por_apellido?",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "usuarios",
+            "name": "apellido"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "cantidad_pesajes!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 14,
+        "name": "kg_pesados!",
+        "type_info": "Float8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Timestamptz",
+        "Uuid",
+        "Timestamptz",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "e6766483f73f15372bb1ff90648e10921c1a722ce502348600212c1e15618c0b"
+}
